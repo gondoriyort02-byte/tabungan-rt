@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan QR Warga</title>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>body{margin:0;background:#06382e;color:#fff;font:16px system-ui,sans-serif;text-align:center}video{width:100%;height:75vh;object-fit:cover;border-bottom:5px solid #e9b949}button{font:inherit;padding:12px 24px;border:0;border-radius:12px;background:#e9b949}</style></head>
+<body><video id="v" playsinline muted></video><p id="p">Arahkan kamera ke kartu QR warga</p><button onclick="window.close()">Tutup</button>
+<script>
+const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+function baca() {
+  if (v.videoWidth) {
+    c.width = v.videoWidth; c.height = v.videoHeight; g.drawImage(v, 0, 0);
+    const q = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    if (q && q.data.startsWith('TAB:')) {
+      if (!window.opener) { p.textContent = 'Buka kamera dari menu Scan di portal.'; return; }
+      window.opener.postMessage(q.data, '*');
+      v.srcObject.getTracks().forEach(t => t.stop());
+      window.close(); return;
+    }
+  }
+  setTimeout(baca, 200);
+}
+navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+  .then(s => { v.srcObject = s; v.play(); baca(); })
+  .catch(() => p.textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera lalu coba lagi.');
+</script></body></html>
